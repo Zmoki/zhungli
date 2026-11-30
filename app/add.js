@@ -324,10 +324,10 @@ function openCustom(species = '', from = 'sheet', back = '') {
     const type = String(f.get('type'));
     const { humid, big, quips } = base;
     // The type's check question and care tips fit only its own growing medium: changed by hand, they're left out.
-    const care = type === base.type ? { check: base.check, water: base.water, soil: base.soil, cond: base.cond } : {};
+    const care = type === base.type ? { check: base.check, water: base.water, soil: base.soil, cond: base.cond, mist: base.mist } : {};
     S.custom[id] = {
       id, species: String(f.get('species')).trim() || 'Растение', cat: 'Мои', emoji: base.emoji || '🪴',
-      ...care, humid, big,
+      ...care, humid, big, noFeed: base.noFeed,
       lux: [lmin, lmax], every, type, tip: String(f.get('tip')).trim(), quips: quips || GENERIC_QUIPS,
     };
     S.custom[id].tone = toneOf(S.custom[id]);
@@ -898,9 +898,9 @@ function importOwn(it, i, place) {
   const watering = MEDIA[type].pot ? it.watering || MEDIA[type].watering || 'top' : '';
   const own = type === base.type && (!watering || watering === 'top');
   const every = own ? base.every : wayStart(wayOf({ type, watering }), base.every, base.lux[0]);
-  const care = type === base.type ? { check: base.check, water: base.water, soil: base.soil, cond: base.cond } : {};
+  const care = type === base.type ? { check: base.check, water: base.water, soil: base.soil, cond: base.cond, mist: base.mist } : {};
   S.custom[id] = {
-    id, species: it.species, cat: 'Мои', emoji: base.emoji || '🪴', ...care, humid: base.humid, big: base.big,
+    id, species: it.species, cat: 'Мои', emoji: base.emoji || '🪴', ...care, humid: base.humid, big: base.big, noFeed: base.noFeed,
     lux: [...base.lux], every, type, ...(watering && watering !== 'top' ? { watering } : {}), tip: base.tip || '', quips: base.quips || GENERIC_QUIPS,
   };
   S.custom[id].tone = toneOf(S.custom[id]);

@@ -84,7 +84,7 @@ Drip irrigation (`fixed` in `WATERING`) waters by itself, so its checks look at 
 - `lastWater` holds the last check, and a check doesn't make the plant «напоено». History says «работает» / «поправлено».
 - AI import reads `"watering": "drip"`, and words like «капельный», «drip», «irrigation»; «кашпо с автополивом» stays a reservoir.
 
-Water is «мутновато» when due. Water, sphagnum and a block come first among checks due the same day. A card's own `check` replaces the medium's question. A question becomes a task («Полейте, если …», «Смените воду, если …», «Сбрызните, если …»); a check written as an instruction is shown as is.
+Water is «мутновато» when due. Water, sphagnum and a block come first among checks due the same day. A card's own `check` replaces the medium's question. A question becomes a task («Полейте, если …», «Смените воду, если …», «Сбрызните, если …» for a card with `mist`, in its own medium watered from above, with «Сбрызнуто» on its button); a check written as an instruction is shown as is.
 
 Picking another way than the card's:
 - The card's `check` is dropped, except between watering from above and from below (both check the soil). Its «Как поливаю» tip gives way to the new way's. With another medium, «Субстрат» does too. The rest of the card stays.
