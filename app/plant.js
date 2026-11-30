@@ -494,7 +494,7 @@ function plannedHtml(p) {
 const HIST_ICONS = { water: 'droplet', wet: 'droplet-off', ok: 'check', fix: 'wrench', feed: 'utensils', rinse: 'droplets' };
 function histDone(p, a) {
   const g = wayOf(p);
-  if (a === 'water' || a === 'wet') return g.fixed ? (a === 'water' ? 'Полито' : 'Ещё влажно') : g.labels[a === 'water' ? 0 : 1];
+  if (a === 'water' || a === 'wet') return g.fixed ? (a === 'water' ? 'Полито' : 'Ещё влажно') : labelsOf(p)[a === 'water' ? 0 : 1];
   const fixed = { ok: 'Работает', fix: 'Поправлено', feed: 'Подкормлено', rinse: 'Промыто' }[a];
   return fixed || (REMINDERS[a] ? REMINDERS[a].btn.replace(' сегодня', '') : 'Ещё влажно');
 }

@@ -77,6 +77,10 @@ const SHAPES = {
     <ellipse class="lf" cx="32" cy="20" rx="4" ry="9"/>
     <path class="trap" d="M9 42c-2 5-1 11 3 13 4-2 5-8 3-13z"/><ellipse class="lf2" cx="12" cy="41" rx="4" ry="1.6"/>
     <path class="trap" d="M49 42c-2 5-1 11 3 13 4-2 5-8 3-13z"/><ellipse class="lf2" cx="52" cy="41" rx="4" ry="1.6"/>${POT_SVG}`,
+  // Seeds: a sprout with two seed leaves, the seed coat still on one
+  sprout: `<path class="st" d="M32 42V28"/>
+    <path class="lf" d="M32 29c-3-7-10-10-17-7 2 7 10 10 17 7z"/><path class="lf2" d="M32 29c3-7 10-10 17-7-2 7-10 10-17 7z"/>
+    <path class="trunk" d="M45 20.5c1.5-2.5 4.5-3 6-1.5-.5 2.5-3.5 4-6 1.5z"/>${POT_SVG}`,
   cutting: `<path class="gl" d="M20 26h24v30a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z"/><path class="jar" d="M20 24v32a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4V24"/>
     <path class="rt" d="M32 50c-2 3-4 5-7 6M32 50c1 3 3 5 6 6M32 50v7"/><path class="st" d="M32 50V14"/>
     <ellipse class="lf" cx="25" cy="16" rx="7" ry="4" transform="rotate(25 25 16)"/><ellipse class="lf2" cx="39" cy="10" rx="7" ry="4" transform="rotate(-25 39 10)"/>`,
@@ -85,7 +89,7 @@ const SHAPES = {
 // Every catalog card by id, so a new title can't change a saved plant's drawing; own plants are guessed from the
 // name and what they grow in (shapeOf).
 const SHAPE_BY_ID = {
-  'g-easy': 'trailing', 'g-humid': 'prayer', 'g-succ': 'succulent', 'g-cactus': 'cactus', 'g-flower': 'flowering', 'g-orchid': 'orchid', 'g-herbs': 'herbs',
+  'g-easy': 'trailing', 'g-humid': 'prayer', 'g-succ': 'succulent', 'g-cactus': 'cactus', 'g-flower': 'flowering', 'g-orchid': 'orchid', 'g-herbs': 'herbs', 'g-seeds': 'sprout',
   'alocasia-regal-shields': 'arrow', 'alocasia-black-stem': 'arrow', 'alocasia-cucullata': 'arrow', 'alocasia-polly': 'arrow', 'alocasia-silver-dragon': 'arrow',
   'monstera-deliciosa': 'split', 'monstera-adansonii': 'trailing', 'philodendron-erubescens': 'heart', 'philodendron-birkin': 'heart', 'philodendron-green-congo': 'heart',
   'aglaonema-siam-aurora': 'upright', 'aglaonema-silver': 'upright', 'aglaonema-pink-star': 'upright', 'dieffenbachia-camille': 'upright', 'dieffenbachia-green-magic': 'upright', spathiphyllum: 'upright', 'zamioculcas-zamiifolia': 'upright',
@@ -113,6 +117,8 @@ function shapeOf(d) {
   const s = String(d.species || '').toLowerCase();
   // A plant moved into water or bark keeps its drawing: the card's medium decides (cardType on plants).
   const type = d.cardType || d.type;
+  // Seed words first: «Семена роз» is a sowing, not a rose.
+  if (/семен|семя|посев|всход|росток/.test(s)) return 'sprout';
   if (type === 'water' || /черен/.test(s)) return 'cutting';
   if (type === 'bark' || /орхид|фаленопс|дендроб|эпифит/.test(s)) return 'orchid';
   if (/кактус|опунц|маммил|эхинок/.test(s)) return 'cactus';
@@ -173,6 +179,7 @@ const SHAPE_FIT = {
   flytrap: '4.4 7 55.3 55.3',
   sundew: '6.1 11.2 51.8 51.8',
   pitcher: '5.4 9 53.3 53.3',
+  sprout: '10 16.2 46.1 46.1',
   cutting: '1.3 1.4 61.4 61.4',
 };
 // m: mood class (fine, need, watered, dim, hot) to draw a face; none for tiny icons. fit: the square viewBox (SHAPE_FIT)

@@ -182,7 +182,7 @@ function catalogSearch(changeFor) {
       else { hits = typoMatcher(readings); typo = true; byCat = !found(hits); }
     }
     let any = false;
-    const score = new Map();
+    const score = new Map(), title = norm(raw);
     pickGroups.forEach((g) => {
       let n = 0, best = 0;
       g.querySelectorAll('.pick').forEach((b) => {
@@ -190,10 +190,11 @@ function catalogSearch(changeFor) {
         b.hidden = !on;
         if (!on) return;
         n++;
-        // A plant matched by its own name ranks highest; a specific plant matched by a folk name ties
+        // A card whose whole title is the query ranks first, so «семена» shows «Семена» before «Дружная семейка».
+        // Then a plant matched by its own name; a specific plant matched by a folk name ties
         // with a generic type matched by name, and ties keep the catalog order (specific first).
         const named = hits(b.dataset.name);
-        best = Math.max(best, b.dataset.generic === '1' ? (named ? 2 : 1) : (named ? 3 : 2));
+        best = Math.max(best, b.dataset.name === title ? 4 : b.dataset.generic === '1' ? (named ? 2 : 1) : (named ? 3 : 2));
       });
       g.hidden = !n; any ||= n > 0;
       score.set(g, best);
@@ -323,10 +324,10 @@ function openCustom(species = '', from = 'sheet', back = '') {
     const type = String(f.get('type'));
     const { humid, big, quips } = base;
     // The type's check question and care tips fit only its own growing medium: changed by hand, they're left out.
-    const care = type === base.type ? { check: base.check, water: base.water, soil: base.soil, cond: base.cond } : {};
+    const care = type === base.type ? { check: base.check, water: base.water, soil: base.soil, cond: base.cond, mist: base.mist } : {};
     S.custom[id] = {
       id, species: String(f.get('species')).trim() || 'Растение', cat: 'Мои', emoji: base.emoji || '🪴',
-      ...care, humid, big,
+      ...care, humid, big, noFeed: base.noFeed,
       lux: [lmin, lmax], every, type, tip: String(f.get('tip')).trim(), quips: quips || GENERIC_QUIPS,
     };
     S.custom[id].tone = toneOf(S.custom[id]);
@@ -357,7 +358,7 @@ const IMPORT_PROMPT = `Составьте список моих растений
 - spot: место в комнате: подоконник, полка, стол и т. п., если оно упоминалось, иначе ""
 - type: в чём растёт, только если это сказано в чате, иначе "". Варианты: "soil" (грунт), "dry" (грунт для суккулентов и кактусов), "bark_mix" (рыхлая смесь грунта с корой и перлитом, «aroid mix»), "peat" (торф без удобрений, для хищных растений), "sphagnum" (сфагнум), "bark" (кора), "coco" (кокос), "mineral" (пон, пемза, цеолит), "leca" (керамзит), "water" (в воде), "mount" (на блоке, корни на воздухе), "terrarium" (закрытый террариум), "aquarium" (корни в аквариуме)
 - watering: как поливают, только если это сказано в чате, иначе "". Варианты: "top" (сверху), "soak" (погружением, горшок в воду), "bottom" (снизу, через поддон), "wick" (фитиль), "reservoir" (резервуар в горшке, кашпо с автополивом), "drip" (капельный автополив)
-- like: на что похоже по уходу. Варианты: "easy" (неприхотливое лиственное), "humid" (тропическое влаголюбивое), "succulent" (суккулент), "cactus" (кактус), "flowering" (цветущее), "orchid" (орхидея), "herbs" (травы и рассада)
+- like: на что похоже по уходу. Варианты: "easy" (неприхотливое лиственное), "humid" (тропическое влаголюбивое), "succulent" (суккулент), "cactus" (кактус), "flowering" (цветущее), "orchid" (орхидея), "herbs" (травы и рассада), "seeds" (семена до всходов)
 - guess: true, если вид определён по фото и вы не уверены, иначе false
 
 Пример:
@@ -461,7 +462,7 @@ function importWatering(x, type) {
 }
 // The generic type a plant is like, for plants the catalog doesn't have.
 const IMPORT_LIKE = [[/succ|сукк/, 'g-succ'], [/cact|какт/, 'g-cactus'], [/orchid|орхид/, 'g-orchid'], [/flower|bloom|цвет/, 'g-flower'],
-  [/herb|seed|трав|рассад/, 'g-herbs'], [/humid|fern|влаг|папорот/, 'g-humid'], [/easy|leaf|foliage|неприхот|листв/, 'g-easy']];
+  [/\bseeds?\b|sowing|семен|семя|посев/, 'g-seeds'], [/herb|seed|трав|рассад/, 'g-herbs'], [/humid|fern|влаг|папорот/, 'g-humid'], [/easy|leaf|foliage|неприхот|листв/, 'g-easy']];
 const importLike = (x) => (IMPORT_LIKE.find(([re]) => re.test(String(x || '').toLowerCase())) || [])[1] || '';
 const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 function normImport(o) {
@@ -897,9 +898,9 @@ function importOwn(it, i, place) {
   const watering = MEDIA[type].pot ? it.watering || MEDIA[type].watering || 'top' : '';
   const own = type === base.type && (!watering || watering === 'top');
   const every = own ? base.every : wayStart(wayOf({ type, watering }), base.every, base.lux[0]);
-  const care = type === base.type ? { check: base.check, water: base.water, soil: base.soil, cond: base.cond } : {};
+  const care = type === base.type ? { check: base.check, water: base.water, soil: base.soil, cond: base.cond, mist: base.mist } : {};
   S.custom[id] = {
-    id, species: it.species, cat: 'Мои', emoji: base.emoji || '🪴', ...care, humid: base.humid, big: base.big,
+    id, species: it.species, cat: 'Мои', emoji: base.emoji || '🪴', ...care, humid: base.humid, big: base.big, noFeed: base.noFeed,
     lux: [...base.lux], every, type, ...(watering && watering !== 'top' ? { watering } : {}), tip: base.tip || '', quips: base.quips || GENERIC_QUIPS,
   };
   S.custom[id].tone = toneOf(S.custom[id]);

@@ -220,7 +220,9 @@ function wayOf(p) {
   }
   return WAYS.get(key);
 }
-const labelsOf = (p) => wayOf(p).labels;
+// A card with `mist` (seeds) is sprayed, not poured, in its own medium (careOf) watered from above.
+const mists = (p) => !!p.mist && !wayOf(p).verb && !wayOf(p).task;
+const labelsOf = (p) => (mists(p) ? ['Сбрызнуто', 'Ещё влажно'] : wayOf(p).labels);
 // Watering from below checks the soil as from above: a card's question for either fits the other.
 const soilCheck = (w) => !w || w === 'top' || !!WATERING[w].soilCheck;
 const DISTILLED = 'Только дистиллированная вода, вода обратного осмоса или чистая дождевая.';
@@ -237,7 +239,7 @@ function careOf(d, r) {
   const check = own ? d.check : !soilCheck(w) ? '' : sameMedium ? (soilCheck(cardWatering(d)) && d.check) || '' : alt.check || '';
   // Carnivorous plants need water without salts whichever way it gets to them.
   const water = (own && d.water) || [waterTip, d.distilled && DISTILLED].filter(Boolean).join(' ');
-  return { ...d, check, water, soil: (sameMedium && d.soil) || alt.soil || m.soil, noFeed: d.noFeed || !!alt.noFeed, feedNote: d.feedNote || m.feedNote };
+  return { ...d, check, water, soil: (sameMedium && d.soil) || alt.soil || m.soil, noFeed: d.noFeed || !!alt.noFeed, mist: sameMedium && !!d.mist, feedNote: d.feedNote || m.feedNote };
 }
 // The check as a task: "Верхние 3–5 см сухие?" → "Полейте, если верхние 3–5 см сухие".
 // Only the first question becomes the condition; what follows stays ("(палочкой)", "Проверьте пальцем.").
@@ -260,7 +262,7 @@ function waterTask(p) {
   const rest = q.slice(i + 1).trim();
   const tail = !rest ? '' : rest.startsWith('(') ? ` ${rest}` : `. ${rest}`;
   const flush = flushFromAbove(p);
-  const task = `${flush ? 'Полейте сверху до стока' : g.verb || 'Полейте'}, если ${cond.charAt(0).toLowerCase()}${cond.slice(1)}${tail}${flush ? '. Каждый 4-й раз сверху: так смываются соли' : ''}`;
+  const task = `${flush ? 'Полейте сверху до стока' : g.verb || (mists(p) ? 'Сбрызните' : 'Полейте')}, если ${cond.charAt(0).toLowerCase()}${cond.slice(1)}${tail}${flush ? '. Каждый 4-й раз сверху: так смываются соли' : ''}`;
   // A word joiner after the dash keeps ranges like «2–3 см» on one line.
   return task.replace(/(\d)–(\d)/g, '$1–⁠$2');
 }

@@ -15,6 +15,7 @@
 // rotate: a «turn the pot» reminder, every 14 days, or a number of days. big: large leaves, a «wipe the dust» reminder.
 // humid: needs humid air; named on the Room tab when the air is dry. check: the card's own check question, which
 //   follows its `water` note («Верхние 3 см сухие?» when it says 3 cm); else the medium's (CHECK_TEXT).
+// mist: sprayed rather than watered: the check reads «Сбрызните, если…» and its button «Сбрызнуто» (seeds).
 // noBadge: no badge or filter chip for the card's own type, when it doesn't say where the plant really is
 // wickTested: sources describe a wick as this plant's permanent watering (only African violets, content facts HOUSE-SELFW-08)
 //   (a tillandsia's `mount` care also fits one in a hanger or on a shelf).
@@ -142,6 +143,18 @@ const PLANTS = [
     cond: '18–25 °C.',
     tip: 'Нужно очень много света: подоконник или фитолампа 12–14 часов.',
     quips: ['Я расту быстро и ем много света.', 'Ущипните макушку, и буду гуще.', 'Пить хочу часто, извините.'],
+  },
+  {
+    id: 'g-seeds', tone: 1,
+    species: 'Семена', cat: 'Общие типы', emoji: '🫘', generic: true, noFeed: true, mist: true,
+    aka: 'семя, семечко, семечки, посев, посеять, сеять, проращивание, прорастить, всходы, проклюнуться, сеянцы, seeds, sowing',
+    hint: 'Овощи, зелень, цветы до всходов',
+    lux: [3000, 20000], every: 1, type: 'soil', check: 'Верх подсох?',
+    water: 'Сбрызгивать, когда верх подсох: грунт всё время слегка влажный, но не мокрый.',
+    soil: 'Лёгкий грунт для рассады. Мелкие семена не засыпать, крупные заделать на 2–3 своих размера.',
+    cond: '20–25 °C, под крышкой или плёнкой. Без прямого солнца: под плёнкой оно перегревает.',
+    tip: 'Каждый день проветривать и смотреть, нет ли плесени. Когда появятся ростки, снять крышку, дать много света и сменить карточку на «Травы и рассада».',
+    quips: ['Я пока под землёй. Ждите!', 'Тепло и влажно, значит, скоро проклюнусь.', 'Проветрите мою тепличку, пожалуйста.'],
   },
   // Genus cards: for people who know the plant but not its variety. Care that holds for the whole genus.
   {
