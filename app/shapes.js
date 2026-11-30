@@ -117,6 +117,8 @@ function shapeOf(d) {
   const s = String(d.species || '').toLowerCase();
   // A plant moved into water or bark keeps its drawing: the card's medium decides (cardType on plants).
   const type = d.cardType || d.type;
+  // Seed words first: «Семена роз» is a sowing, not a rose.
+  if (/семен|семя|посев|всход|росток/.test(s)) return 'sprout';
   if (type === 'water' || /черен/.test(s)) return 'cutting';
   if (type === 'bark' || /орхид|фаленопс|дендроб|эпифит/.test(s)) return 'orchid';
   if (/кактус|опунц|маммил|эхинок/.test(s)) return 'cactus';
@@ -134,7 +136,6 @@ function shapeOf(d) {
   if (/непентес|саррацен/.test(s)) return 'pitcher';
   if (/потос|эпипремн|сциндапс|хойя|плющ|традеск|хлорофит|сингони|филодендрон скан|аквариум/.test(s)) return 'trailing';
   if (/фиалк|сенпол|бегони|гербер|цвет|роз|герань|пеларгон|антуриум|гибискус/.test(s)) return 'flowering';
-  if (/семен|семя|посев|всход|росток/.test(s)) return 'sprout';
   if (/базилик|мят|петруш|укроп|розмарин|тимьян|рассад|зелень/.test(s)) return 'herbs';
   return 'leafy';
 }

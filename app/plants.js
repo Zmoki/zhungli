@@ -15,6 +15,7 @@
 // rotate: a «turn the pot» reminder, every 14 days, or a number of days. big: large leaves, a «wipe the dust» reminder.
 // humid: needs humid air; named on the Room tab when the air is dry. check: the card's own check question, which
 //   follows its `water` note («Верхние 3 см сухие?» when it says 3 cm); else the medium's (CHECK_TEXT).
+// mist: sprayed rather than watered: the check reads «Сбрызните, если…» and its button «Сбрызнуто» (seeds).
 // noBadge: no badge or filter chip for the card's own type, when it doesn't say where the plant really is
 // wickTested: sources describe a wick as this plant's permanent watering (only African violets, content facts HOUSE-SELFW-08)
 //   (a tillandsia's `mount` care also fits one in a hanger or on a shelf).
@@ -145,7 +146,7 @@ const PLANTS = [
   },
   {
     id: 'g-seeds', tone: 1,
-    species: 'Семена', cat: 'Общие типы', emoji: '🫘', generic: true, noFeed: true,
+    species: 'Семена', cat: 'Общие типы', emoji: '🫘', generic: true, noFeed: true, mist: true,
     aka: 'семя, семечко, семечки, посев, посеять, сеять, проращивание, прорастить, всходы, проклюнуться, сеянцы, seeds, sowing',
     hint: 'Овощи, зелень, цветы до всходов',
     lux: [3000, 20000], every: 1, type: 'soil', check: 'Верх подсох?',
