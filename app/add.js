@@ -182,7 +182,7 @@ function catalogSearch(changeFor) {
       else { hits = typoMatcher(readings); typo = true; byCat = !found(hits); }
     }
     let any = false;
-    const score = new Map();
+    const score = new Map(), title = norm(raw);
     pickGroups.forEach((g) => {
       let n = 0, best = 0;
       g.querySelectorAll('.pick').forEach((b) => {
@@ -190,10 +190,11 @@ function catalogSearch(changeFor) {
         b.hidden = !on;
         if (!on) return;
         n++;
-        // A plant matched by its own name ranks highest; a specific plant matched by a folk name ties
+        // A card whose whole title is the query ranks first, so «семена» shows «Семена» before «Дружная семейка».
+        // Then a plant matched by its own name; a specific plant matched by a folk name ties
         // with a generic type matched by name, and ties keep the catalog order (specific first).
         const named = hits(b.dataset.name);
-        best = Math.max(best, b.dataset.generic === '1' ? (named ? 2 : 1) : (named ? 3 : 2));
+        best = Math.max(best, b.dataset.name === title ? 4 : b.dataset.generic === '1' ? (named ? 2 : 1) : (named ? 3 : 2));
       });
       g.hidden = !n; any ||= n > 0;
       score.set(g, best);
@@ -461,7 +462,7 @@ function importWatering(x, type) {
 }
 // The generic type a plant is like, for plants the catalog doesn't have.
 const IMPORT_LIKE = [[/succ|сукк/, 'g-succ'], [/cact|какт/, 'g-cactus'], [/orchid|орхид/, 'g-orchid'], [/flower|bloom|цвет/, 'g-flower'],
-  [/herb|seed|трав|рассад/, 'g-herbs'], [/humid|fern|влаг|папорот/, 'g-humid'], [/easy|leaf|foliage|неприхот|листв/, 'g-easy']];
+  [/\bseeds?\b|sowing|семен|семя|посев/, 'g-seeds'], [/herb|seed|трав|рассад/, 'g-herbs'], [/humid|fern|влаг|папорот/, 'g-humid'], [/easy|leaf|foliage|неприхот|листв/, 'g-easy']];
 const importLike = (x) => (IMPORT_LIKE.find(([re]) => re.test(String(x || '').toLowerCase())) || [])[1] || '';
 const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 function normImport(o) {
