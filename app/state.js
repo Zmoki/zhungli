@@ -914,10 +914,13 @@ function idbReq(fn, mode = 'readonly') {
     req.onerror = () => rej(req.error);
   }));
 }
+// photosRead: the first reading is over, with photos or without.
+let photosRead = false, photosIn = Promise.resolve();
+function loadPhotos() { return (photosIn = readPhotos().then(() => { photosRead = true; render(); })); }
 // Reads all photos from IndexedDB and swaps them in at once, so a render in between still has every photo.
 // Photos changed here while it reads (photo picker, Telegram sync) are newer than what it read and stay;
 // the rest follows IndexedDB, so photos another window removed go too.
-async function loadPhotos() {
+async function readPhotos() {
   try {
     const before = { ...PHOTOS };
     const [keys, vals] = await Promise.all([idbReq((s) => s.getAllKeys()), idbReq((s) => s.getAll())]);
@@ -929,6 +932,26 @@ async function loadPhotos() {
     });
     PHOTOS = fresh;
     preparePhotos();
-    render();
   } catch (e) { /* works without photos too */ }
+}
+// A backup made right after launch waits for the photos, but not forever: IndexedDB can hang.
+const photosForBackup = () => (photosRead ? null : Promise.race([photosIn, new Promise((res) => setTimeout(res, 4000))]));
+
+// What a backup file holds, as two short marks (S.backupOf): plants with everything about them, and photos.
+// While they match, the file made today still has everything.
+function backupMarks() {
+  const mark = (text) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0;
+    return h;
+  };
+  return {
+    data: mark(JSON.stringify([S.plants, S.custom, S.rooms, S.spots, S.bonus, S.snooze, S.log])),
+    photos: mark(Object.keys(PHOTOS).sort().map((id) => id + PHOTOS[id].length + PHOTOS[id].slice(-24)).join()),
+  };
+}
+function backupFresh() {
+  if (S.backupAt !== today() || !S.backupOf) return false;
+  const now = backupMarks();
+  return S.backupOf.data === now.data && (!photosRead || S.backupOf.photos === now.photos);
 }

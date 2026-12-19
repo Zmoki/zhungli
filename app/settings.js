@@ -102,12 +102,14 @@ function openSettings() {
 
 // True when the file counts as saved.
 async function doExport() {
+  await photosForBackup();
+  const marks = backupMarks();
   const data = JSON.stringify({ app: 'zhungli', v: 1, at: new Date().toISOString(), state: S, photos: PHOTOS });
   const name = `zhungli-${today()}.json`;
   const file = new File([data], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     // No title: «Сохранить в Файлы» on iPhone would save it as a second file.
-    try { await navigator.share({ files: [file] }); backedUp(); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+    try { await navigator.share({ files: [file] }); backedUp(marks); return true; } catch (e) { if (e.name === 'AbortError') return false; }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file);
@@ -116,11 +118,11 @@ async function doExport() {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   // Telegram's and other apps' browsers may drop a blob download without a word: there the backup task stays.
   if (IN_TELEGRAM || IN_APP) return false;
-  backedUp();
+  backedUp(marks);
   return true;
 }
 // A backup shared or downloaded: the backup task waits another month.
-function backedUp() { S.backupAt = today(); save(); render(); }
+function backedUp(marks) { S.backupAt = today(); S.backupOf = marks; save(); render(); }
 
 async function doImport(file) {
   try {
@@ -137,6 +139,8 @@ async function doImport(file) {
     const gone = Object.keys(PHOTOS).filter((id) => !photos[id]);
     PHOTOS = photos;
     preparePhotos();
+    S.backupOf = backupMarks();
+    save();
     // In the mini app, restored photos are the newest: they replace older ones in Telegram's cloud,
     // and photos the backup doesn't have are removed there too.
     if (window.photoChanged) Object.entries(photos).forEach(([id, url]) => window.photoChanged(id, url));

@@ -66,15 +66,15 @@ function moveCard() {
     return hintCard('sprout', 'Жунгли переехали в Jungly',
       'Это новое приложение. Сохранить растения в файл здесь обычно не получается, поэтому, скорее всего, их придётся добавить там заново.', moveLink('ok'));
   }
+  // A file from today that still has everything: the next step is Jungly. After a change it asks to save again.
+  if (backupFresh()) {
+    return hintCard('sprout', 'Теперь откройте Jungly',
+      'Нажмите там «Восстановить растения» и выберите сохранённый файл. Дальше отмечайте полив в Jungly.', `${moveLink('ok')}${save('ghost', 'Сохранить ещё раз')}`);
+  }
   // Moved to the home-screen app earlier: this browser has an old copy.
   if (IOS && !navigator.standalone && S.movedHome) {
     return hintCard('sprout', 'Жунгли переехали в Jungly',
       'Здесь, в браузере, осталась старая копия растений. Откройте Жунгли с иконки на экране «Домой» и сохраните растения там.', `${save('ghost', 'Сохранить отсюда')}${moveLink('')}`);
-  }
-  // A file from today has everything: the next step is Jungly. Tomorrow's checks would be missing from it, so it asks again.
-  if (S.backupAt === today()) {
-    return hintCard('sprout', 'Теперь откройте Jungly',
-      'Нажмите там «Восстановить растения» и выберите сохранённый файл. Дальше отмечайте полив в Jungly.', `${moveLink('ok')}${save('ghost', 'Сохранить ещё раз')}`);
   }
   return hintCard('sprout', 'Жунгли переехали в Jungly',
     `Это новое приложение. ${IOS ? 'Нажмите «Сохранить растения» и выберите «Сохранить в Файлы»' : 'Сохраните растения в файл'}, затем откройте Jungly и выберите этот файл там. Заметки и фото тоже перенесутся.`, `${save('ok')}${moveLink('')}`);
