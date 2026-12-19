@@ -1,5 +1,7 @@
 # Жунгли 🌿
 
+**Moved to Jungly** (https://app.junglyplants.com/). This app keeps running so people can take their plants there ([TASKS.md](TASKS.md#moving-to-jungly)).
+
 A small PWA in Russian that shows a few plants to check each day and learns how fast each one dries out.
 
 - Watering by checking, not by calendar: "dry → watered" or "still wet".

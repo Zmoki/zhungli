@@ -2,6 +2,16 @@
 
 What «Сегодня» shows and why. The idea: a few plants a day, no backlog, nothing turns red. Plant fields and interval learning are in [PLANTS.md](PLANTS.md).
 
+## Moving to Jungly
+
+Жунгли moved to a new app, Jungly, at app.junglyplants.com. A web address can't read another one's data, so people take their plants there in a backup file. `MOVING` in `app/views.js` turns this on everywhere but the mini app (the bot opens Jungly already) and Russia (Jungly isn't live there yet; told by the device's time zone). Where it's off, the app works as described below.
+
+- **With plants:** a card on top of «Сегодня»: «Сохранить растения», then «Открыть Jungly». With a file saved today, opening Jungly comes first. Daily care works as before. In an iPhone browser whose plants already moved to the home-screen icon, the card sends people to the icon; in another app's browser on Android, which usually can't save files, it only links to Jungly.
+- **Without plants:** the card takes the place of adding plants on every tab. The stories don't open by themselves, and settings don't offer them.
+- **The link** has `?from=zhungli`, so Jungly asks for the file first. In Telegram's browser it opens the mini app.
+- **No hints about installing** this app or opening it elsewhere.
+- **Keep the address running and never redirect it:** people's plants are stored there.
+
 ## Screen order
 
 With no plants yet, «Сегодня» shows the quick picks, without a welcome card (the stories explain the app), (see [PLANTS.md](PLANTS.md#adding-plants)) and the hint card below it.
@@ -17,7 +27,7 @@ The iPhone and other-app cards are short: «Показать, как» opens the
 
 An iPhone app's own browser is told apart by «Safari/» missing from its user agent (Telegram's too, which often hides itself).
 
-1. **Hint card**, usually one, in this order:
+1. **Hint card**, usually one, in this order (while [moving](#moving-to-jungly), the move card, then only the stats notice or the winter hint):
    - in Telegram's in-app browser, once there are plants: move them to the mini app;
    - in another app's browser, once there are plants: open Жунгли in Safari or the browser, with a backup (on iPhone; Android WebViews usually can't save files, so there the plants are added again);
    - the stats notice;

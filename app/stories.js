@@ -138,7 +138,7 @@ const typeInto = (input, text, now) => {
 let storyI = 0, storyMax = 0, storyEnded = '', ticked = new Set(), storySeen = new Set(), storyAway = false;
 // Where the last story leads: plants added here stay put (tiles), or have to go somewhere else first.
 function storyEnd() {
-  if (MINI_APP) return 'tiles';
+  if (MINI_APP || MOVING) return 'tiles'; // moving: no way to install this app
   if (IN_TELEGRAM) return 'telegram';
   if (IN_APP) return 'in_app';
   if (IOS && !navigator.standalone) return 'ios';
@@ -498,7 +498,7 @@ addEventListener('resize', () => { if (storiesDlg.open) fitPhones(storiesDlg); }
 // The iPhone home-screen app has its own empty storage, but the person most likely just watched them in Safari
 // and came here by the last one's steps: it opens on the last story, the plant tiles (the earlier ones are a tap back).
 function autoStories() {
-  if (S.storiesSeen || Object.keys(S.plants).length || sheet.open || storiesDlg.open) return;
+  if (MOVING || S.storiesSeen || Object.keys(S.plants).length || sheet.open || storiesDlg.open) return;
   if (IOS && navigator.standalone) openStories('home_icon', STORIES.length - 1); else openStories('auto');
 }
 function storiesYield() {

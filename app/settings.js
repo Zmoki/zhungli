@@ -60,7 +60,7 @@ function openSettings() {
   $('#sheet-body').innerHTML = `
     <div class="sheet-head"><h2 class="m-0">Настройки</h2>
       <button class="icon-btn close" data-act="close" aria-label="Закрыть">${I('x')}</button></div>
-    <button class="btn primary wide" data-act="stories-help">${I('circle-help')}Как работают Жунгли</button>
+    ${MOVING && !Object.keys(S.plants).length ? '' : `<button class="btn primary wide" data-act="stories-help">${I('circle-help')}Как работают Жунгли</button>`}
     <div class="field mt-20" role="group" aria-labelledby="lbl-limit"><label id="lbl-limit">Сколько растений проверять в день, максимум</label><div class="chips">
       ${[5, 7, 10, 15, 50].map((n) => `<button class="chip ${lim === n ? 'on' : ''}" data-act="limit" data-n="${n}">${n === 50 ? 'все' : n}</button>`).join('')}</div>
       <p class="mt-6 small muted">Остальные подождут до завтра.</p></div>
@@ -100,12 +100,14 @@ function openSettings() {
   openSheet();
 }
 
+// True when the file counts as saved.
 async function doExport() {
   const data = JSON.stringify({ app: 'zhungli', v: 1, at: new Date().toISOString(), state: S, photos: PHOTOS });
   const name = `zhungli-${today()}.json`;
   const file = new File([data], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Копия Жунглей' }); backedUp(); return; } catch (e) { if (e.name === 'AbortError') return; }
+    // No title: «Сохранить в Файлы» on iPhone would save it as a second file.
+    try { await navigator.share({ files: [file] }); backedUp(); return true; } catch (e) { if (e.name === 'AbortError') return false; }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file);
@@ -113,7 +115,9 @@ async function doExport() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   // Telegram's and other apps' browsers may drop a blob download without a word: there the backup task stays.
-  if (!IN_TELEGRAM && !IN_APP) backedUp();
+  if (IN_TELEGRAM || IN_APP) return false;
+  backedUp();
+  return true;
 }
 // A backup shared or downloaded: the backup task waits another month.
 function backedUp() { S.backupAt = today(); save(); render(); }
@@ -187,7 +191,10 @@ Object.assign(ACTS, {
     if (sp && sp.trim() && !S.spots.includes(sp.trim())) { S.spots.push(sp.trim()); save(); openSettings(); track('app_setting_spot_changed', { action: 'added', from: 'settings' }); }
   },
   export(el) {
-    doExport(); track('app_data_exported', el.dataset.from ? { from: el.dataset.from } : {});
+    const saved = doExport();
+    track('app_data_exported', el.dataset.from ? { from: el.dataset.from } : {});
+    // The card was redrawn with its next step: focus goes there.
+    if (el.dataset.from === 'move_card') saved.then((ok) => { if (ok) { $('[data-act="move-open"]')?.focus({ preventScroll: true }); toast('Файл сохранён. Теперь откройте Jungly 🌿'); } });
     if (el.dataset.from === 'install_hint' && !S.movedHome) { S.movedHome = true; save(); render(); }
   },
   import() { endQuick('restore'); $('#import-input').click(); },
