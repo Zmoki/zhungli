@@ -76,6 +76,8 @@ By area (the area is also the event's tag in PostHog). «Since»: the first app 
 | `app_news_opened`<br>was `news_opened` | «Что нового» opened (header ✨ or settings) | `had_new`: there were unseen changes | v168 |
 | `app_settings_opened`<br>was `settings_opened` | settings opened from the header | none | v168 |
 | `app_privacy_opened`<br>was `privacy_opened` | link to the privacy page tapped | `from`: `stats_notice` / `settings` / `news` / `other` (no `data-from` around the link) | v168 |
+| `app_move_card_shown` | «Жунгли переехали в Jungly» drawn, once per launch and day, while the app is on screen: on top of «Сегодня» with plants, on every empty tab without (`plants_total` tells which) | none | v196 |
+| `app_move_link_clicked` | «Открыть Jungly» on that card: opens the new app, in Telegram's browser its mini app | none | v196 |
 | `app_author_link_clicked`<br>was `author_link_clicked` | author link in settings, «Что нового» or a failed AI import | `target`: `website` / `telegram` / `threads` (Polina's profile)<br>`from`: `settings` / `news` / `import` / `catalog` (search found nothing) / `feedback_task` / `other` (no `data-from` around the link) | v168 |
 
 ### Today page: progress, and its cards that aren't care
@@ -222,7 +224,7 @@ By area (the area is also the event's tag in PostHog). «Since»: the first app 
 | `app_setting_pets_toggled`<br>was `pets_toggled` | «Дома есть кошка или собака» in settings | `on` | v168 |
 | `app_setting_bath_day_toggled`<br>was `bath_day_toggled` | «Банный день» checkbox in the app's settings | `on`: `true`: switched on, which sets every 120 days | v168 |
 | `app_setting_bath_day_schedule_changed`<br>was `bath_day_schedule_changed` | «Как часто купать каждое растение» chip under «Банный день» in the app's settings | `every`: `60` / `120` / `180`; days | v168 |
-| `app_data_exported`<br>was `backup_exported` | backup downloaded | `from`: `task` (the «Резервная копия» bonus task) / `install_hint` (the iPhone «add to home screen» hint, to move plants into the home-screen app) / `in_app_hint` (another app's browser, to move plants to Safari or the browser); absent from Settings | v168 |
+| `app_data_exported`<br>was `backup_exported` | backup downloaded | `from`: `task` (the «Резервная копия» bonus task) / `install_hint` (the iPhone «add to home screen» hint, to move plants into the home-screen app) / `in_app_hint` (another app's browser, to move plants to Safari or the browser) / `move_card` («Жунгли переехали в Jungly», since v196); absent from Settings | v168 |
 | `app_data_imported`<br>was `backup_imported` | backup restored | none | v168 |
 | `app_data_reset`<br>was `data_reset` | «Начать с чистого листа» confirmed in settings. `plants_total` is how many were erased. | none | v168 |
 | `app_setting_stats_enabled`<br>was `stats_enabled` | stats switched back on | none | v168 |

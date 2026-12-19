@@ -42,6 +42,44 @@ function ava(p, cls = 'ava') {
   return `<button class="${cls}" data-open="${esc(p.id)}" aria-label="Открыть ${esc(p.title)}">${picOf(p)}</button>`;
 }
 
+/* ---------- The move to Jungly ---------- */
+// Жунгли moved to a new app, Jungly, at another address, which can't see the plants kept here: people take them there
+// in a backup file. A card says so on top of «Сегодня», and takes the place of adding plants where there are none.
+// Not in the mini app (the bot opens Jungly already) and not in Russia, where Jungly isn't live yet. Russia is told by
+// the time zone: a VPN doesn't change it, and nothing is sent. TASKS.md
+const RU_ZONES = /^(Europe\/(Kaliningrad|Moscow|Kirov|Volgograd|Astrakhan|Saratov|Ulyanovsk|Samara)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr)|W-SU)$/;
+const IN_RUSSIA = (() => { try { return RU_ZONES.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { return false; } })();
+const MOVING = !MINI_APP && !IN_RUSSIA;
+// The mark makes Jungly ask for the file first. In Telegram's browser plants could be lost again: there it's the mini app.
+const moveLink = (cls) => (IN_TELEGRAM ? `<a class="btn ${cls}" href="${MINI_APP_LINK}"` : `<a class="btn ${cls}" href="https://app.junglyplants.com/?from=zhungli" target="_blank" rel="noopener"`)
+  + ` data-act="move-open">${I('sprout')}Открыть Jungly</a>`;
+function moveCard() {
+  if (!MOVING || sampleDraw) return '';
+  if (firstShow('move')) track('app_move_card_shown');
+  const save = (cls, label = 'Сохранить растения') => `<button class="btn ${cls}" data-act="export" data-from="move_card">${I('save')}${label}</button>`;
+  if (!Object.keys(S.plants).length) {
+    return hintCard('sprout', 'Жунгли переехали в Jungly', 'Это новое приложение. Добавляйте растения там.', moveLink('ok'))
+      + '<p class="mt-12 small muted">Уже вели растения? Откройте Жунгли там, где они были: с иконки на экране «Домой», в другом браузере или на другом устройстве. Там появится кнопка «Сохранить растения».</p>';
+  }
+  // Other apps' browsers on Android usually can't save files.
+  if (IN_APP && !IOS) {
+    return hintCard('sprout', 'Жунгли переехали в Jungly',
+      'Это новое приложение. Сохранить растения в файл здесь обычно не получается, поэтому, скорее всего, их придётся добавить там заново.', moveLink('ok'));
+  }
+  // A file from today that still has everything: the next step is Jungly. After a change it asks to save again.
+  if (backupFresh()) {
+    return hintCard('sprout', 'Теперь откройте Jungly',
+      'Нажмите там «Восстановить растения» и выберите сохранённый файл. Дальше отмечайте полив в Jungly.', `${moveLink('ok')}${save('ghost', 'Сохранить ещё раз')}`);
+  }
+  // Moved to the home-screen app earlier: this browser has an old copy.
+  if (IOS && !navigator.standalone && S.movedHome) {
+    return hintCard('sprout', 'Жунгли переехали в Jungly',
+      'Здесь, в браузере, осталась старая копия растений. Откройте Жунгли с иконки на экране «Домой» и сохраните растения там.', `${save('ghost', 'Сохранить отсюда')}${moveLink('')}`);
+  }
+  return hintCard('sprout', 'Жунгли переехали в Jungly',
+    `Это новое приложение. ${IOS ? 'Нажмите «Сохранить растения» и выберите «Сохранить в Файлы»' : 'Сохраните растения в файл'}, затем откройте Jungly и выберите этот файл там. Заметки и фото тоже перенесутся.`, `${save('ok')}${moveLink('')}`);
+}
+
 // Hint cards on «Сегодня»: same layout, usually one at a time. Priority: Telegram's browser, another app's browser
 // on iPhone, the stats notice (opt-out), then «add to home screen». With no plants they show below the welcome.
 // Where plants wouldn't follow into the installed app, installing comes before the plant picker (installFirst).
@@ -78,7 +116,7 @@ const stayingNow = () => typeof S.stayBrowser === 'string' && today() < addDays(
 // another app's browser, Telegram's browser. With no plants yet, the plant picker waits behind the way
 // to install until the person does it or chooses to stay (S.stayBrowser).
 function installWhere() {
-  if (MINI_APP || S.stayBrowser || Object.keys(S.plants).length) return null;
+  if (MINI_APP || MOVING || S.stayBrowser || Object.keys(S.plants).length) return null;
   if (IN_TELEGRAM && !S.hideTelegram) return 'telegram_browser';
   if (IN_APP && !S.hideInstall) return 'in_app';
   // Said «Уже добавили»: this browser now only points to the icon (S.homeIcon), until «Остаться в браузере».
@@ -122,7 +160,7 @@ function currentHint() {
   // After «Остаться в браузере» the reminders to move plants wait a few days too.
   const gated = (!hasPlants && (installWhere() || S.stayBrowser)) || stayingNow();
   // Telegram's in-app browser loses data: offer the mini app (its plants live in Telegram's cloud).
-  if (IN_TELEGRAM && !MINI_APP && !S.hideTelegram && !gated) {
+  if (IN_TELEGRAM && !MINI_APP && !MOVING && !S.hideTelegram && !gated) {
     const open = `<a class="btn ok" href="${MINI_APP_LINK}" data-act="open-mini-app" data-from="hint">${I('sprout')}Открыть</a>`;
     // Nothing to lose yet: a friendly invite, not a warning.
     if (!hasPlants) {
@@ -134,7 +172,7 @@ function currentHint() {
       'Это встроенный браузер Телеграма. Перенесите их в приложение Телеграма: сохраните копию здесь в «Настройках», а там нажмите «Восстановить копию».',
       `${open}<button class="btn ghost" data-act="hide-telegram">Понятно</button>`);
   }
-  if (IN_APP && !S.hideInstall && !gated) {
+  if (IN_APP && !MOVING && !S.hideInstall && !gated) {
     const why = 'Это встроенный браузер приложения: отсюда Жунгли не добавить на экран «Домой», а растения здесь могут потеряться.';
     const { where, menu } = PLACE;
     // Android apps' WebViews often can't share or download files, so a backup button there could do nothing.
@@ -161,6 +199,8 @@ function currentHint() {
   const iosBrowser = IOS && !navigator.standalone && !MINI_APP && !IN_APP && !S.hideInstall && !gated;
   const { device } = PLACE;
   if (stats) return stats;
+  // The move card has the way to Jungly: nothing about installing this app.
+  if (MOVING) return winterHint(hasPlants);
   // In the mini app: Telegram's own «add to home screen» (telegram.js sets tgHome when it's available).
   // It waits for the first plant: the mini app keeps its data in Telegram's cloud, so nothing is lost by waiting.
   if (MINI_APP) {
@@ -314,7 +354,7 @@ function viewToday() {
     }) + currentHint();
   }
 
-  html += currentHint();
+  html += moveCard() + currentHint();
 
   if (total > 0) {
     html += `<div class="progress"><div class="head-row"><b>${pending ? `Осталось ${pending} ${plural(pending, 'дело', 'дела', 'дел')}` : 'Всё на сегодня!'}</b>
@@ -612,6 +652,7 @@ function addFromCatalog(keys, source, from) {
 // (no big picture, `short` text) and the way to install goes under it at full width, so its buttons fit the first screen.
 // `bare`: without the title and text (the empty «Сегодня»).
 function emptyCard(title, text, { big = '', short = text, after = '', bare = false } = {}) {
+  if (MOVING) return moveCard();
   const gate = installFirst();
   if (gate) return bare ? gate : `<div class="celebrate compact"><h2>${title}</h2><p class="muted">${short}</p></div>${gate}`;
   return `<div class="celebrate">${bare ? '' : `${big}<h2>${title}</h2><p class="muted">${text}</p>`}${quickStart()}${after}</div>`;
@@ -832,6 +873,7 @@ Object.assign(ACTS, {
   'stats-ok'() { S.statsNotice = true; save(); render(); },
   'stats-off'() { statsQueue = []; S.settings.stats = false; S.statsNotice = true; save(); render(); toast('Статистика выключена'); },
   'open-mini-app'(el) { track('app_install_mini_app_clicked', { has_plants: Object.keys(S.plants).length > 0, from: el.dataset.from }); flushStats(); }, // the link opens Telegram
+  'move-open'() { track('app_move_link_clicked'); flushStats(); }, // the link opens Jungly
   'hide-telegram'() { S.hideTelegram = true; track('app_install_hint_hidden', { where: 'telegram_browser' }); save(); render(); },
   'qs-pick'(el) {
     const k = el.dataset.key;
