@@ -50,8 +50,12 @@ function ava(p, cls = 'ava') {
 const RU_ZONES = /^(Europe\/(Kaliningrad|Moscow|Kirov|Volgograd|Astrakhan|Saratov|Ulyanovsk|Samara)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr)|W-SU)$/;
 const IN_RUSSIA = (() => { try { return RU_ZONES.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { return false; } })();
 const MOVING = !MINI_APP && !IN_RUSSIA;
+// From the iPhone icon a usual link opens in a window over Жунгли, whose data never reaches Jungly's own icon. This one
+// opens Safari itself. Apple doesn't document it: checked in iOS 26.5, reported to work from 17 and to fail in 16.
+const IOS_VERSION = Math.max(...[/ OS (\d+)_/, /Version\/(\d+)/].map((re) => +(re.exec(navigator.userAgent) || [])[1] || 0));
+const TO_SAFARI = IOS && navigator.standalone && IOS_VERSION >= 17;
 // The mark makes Jungly ask for the file first. In Telegram's browser plants could be lost again: there it's the mini app.
-const moveLink = (cls) => (IN_TELEGRAM ? `<a class="btn ${cls}" href="${MINI_APP_LINK}"` : `<a class="btn ${cls}" href="https://app.junglyplants.com/?from=zhungli" target="_blank" rel="noopener"`)
+const moveLink = (cls) => (IN_TELEGRAM ? `<a class="btn ${cls}" href="${MINI_APP_LINK}"` : `<a class="btn ${cls}" ${TO_SAFARI ? 'href="x-safari-https://app.junglyplants.com/?from=zhungli"' : 'href="https://app.junglyplants.com/?from=zhungli" target="_blank" rel="noopener"'}`)
   + ` data-act="move-open">${I('sprout')}Открыть Jungly</a>`;
 function moveCard() {
   if (!MOVING || sampleDraw) return '';
