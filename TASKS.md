@@ -8,7 +8,7 @@ What «Сегодня» shows and why. The idea: a few plants a day, no backlog,
 
 - **With plants:** a card on top of «Сегодня»: «Сохранить растения», then «Открыть Jungly». With a file saved today, opening Jungly comes first, until the plants or photos change (`backupFresh` in `app/state.js`). Daily care works as before. In an iPhone browser whose plants already moved to the home-screen icon, the card sends people to the icon; in another app's browser on Android, which usually can't save files, it only links to Jungly.
 - **Without plants:** the card takes the place of adding plants on every tab. The stories don't open by themselves, and settings don't offer them.
-- **The link** has `?from=zhungli`, so Jungly asks for the file first. In Telegram's browser it opens the mini app.
+- **The link** has `?from=zhungli`, so Jungly asks for the file first. In Telegram's browser it opens the mini app. From the iPhone icon it opens Safari (`x-safari-https:`, iOS 17 and later): a usual link opens in a window over Жунгли, and plants restored there never reach Jungly's icon.
 - **No hints about installing** this app or opening it elsewhere.
 - **Keep the address running and never redirect it:** people's plants are stored there.
 
